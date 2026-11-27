@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820"><title>AutoCare | Vehicle Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/app.css?v=assistant-llm-20261127">
+</head>
+<body>
+  <div id="authView" class="auth-shell">
+    <div class="auth-art"><div class="brand brand-light"><span class="brand-mark">A</span><span>AutoCare</span></div><div class="art-copy"><p class="eyebrow">VEHICLE OPERATIONS, SIMPLIFIED</p><h1>Keep every<br>journey <em>moving.</em></h1><p>One place to manage your vehicles, maintenance and diagnostics.</p></div><div class="art-foot">Built for people who care about every mile.</div></div>
+    <div class="auth-panel"><div class="auth-card"><div class="brand"><span class="brand-mark">A</span><span>AutoCare</span></div><p class="eyebrow" id="authEyebrow">WELCOME BACK</p><h2 id="authTitle">Sign in to your workspace</h2><p class="muted" id="authSubtitle">Your fleet overview is one step away.</p>
+      <form id="authForm"><div id="nameField" class="field hidden"><label>Full name</label><input name="name" autocomplete="name" placeholder="Alex Morgan"></div><div class="field"><label>Email address</label><input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div><div class="field"><label>Password</label><input name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></div><button class="btn btn-primary full" id="authSubmit">Sign in <span>→</span></button></form>
+      <p class="auth-switch" id="authSwitch">New to AutoCare? <button type="button" class="text-button" id="authToggle">Create an account</button></p><p class="notice" id="authNotice"></p>
+    </div></div>
+  </div>
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar"><div class="brand brand-light"><span class="brand-mark">A</span><span>AutoCare</span></div><div class="workspace-label">WORKSPACE</div><nav id="mainNav">
+      <button class="nav-item active" data-page="overview"><span class="nav-icon">▦</span> Overview</button>
+      <button class="nav-item" data-page="vehicles"><span class="nav-icon">▰</span> My vehicles</button>
+      <button class="nav-item" data-page="maintenance"><span class="nav-icon">◷</span> Maintenance <span class="nav-count" id="maintenanceCount">0</span></button>
+      <button class="nav-item" data-page="diagnostics"><span class="nav-icon">⌁</span> Diagnostics</button>
+      <button class="nav-item" data-page="services"><span class="nav-icon">▤</span> Service history</button>
+    </nav><div class="sidebar-bottom"><button class="help-card assistant-launch" id="assistantLaunch" type="button"><span class="help-icon">✳</span><strong>Ask AutoCare Assistant <span class="assistant-arrow">↗</span></strong><p>Ask questions about your vehicles, maintenance and diagnostics.</p></button><div class="user-mini"><div class="avatar" id="userAvatar">U</div><div class="user-info"><strong id="userName">User</strong><span id="userEmail"></span></div><button class="icon-button logout" id="logoutBtn" title="Sign out">↗</button></div></div></aside>
+    <main class="main-area"><header class="topbar"><div><span class="crumb">Workspace</span><span class="crumb-sep">/</span><strong id="pageCrumb">Overview</strong></div><div class="top-actions"><span class="live-dot"></span><span class="muted small">Your data is up to date</span><button class="avatar avatar-small" id="topAvatar">U</button></div></header>
+      <div class="page-wrap"><div class="page-heading"><div><p class="eyebrow" id="pageEyebrow">YOUR GARAGE AT A GLANCE</p><h1 id="pageTitle">Overview</h1><p class="muted" id="pageDescription">A clear view of your vehicles and what needs attention.</p></div><div class="heading-actions" id="headingActions"><button class="btn btn-primary" data-action="add-vehicle">＋ Add vehicle</button></div></div>
+        <div id="alertBox" class="alert hidden"></div><section id="pageContent"></section>
+      </div><footer>AutoCare <span>·</span> Vehicle Service & Diagnostics Management</footer>
+    </main>
+  </div>
+  <div id="modalRoot"></div>
+  <section class="assistant-panel hidden" id="assistantPanel" aria-label="AutoCare assistant" aria-live="polite">
+    <div class="assistant-head"><div class="assistant-brand"><span class="assistant-mark">✳</span><div><strong>AutoCare Assistant</strong><small>Vehicle care companion</small></div></div><button class="assistant-close" id="assistantClose" type="button" aria-label="Close assistant">×</button></div>
+    <div class="assistant-disclaimer">AI responses use your saved AutoCare records where relevant. General guidance is not a substitute for a qualified mechanic.</div>
+    <div class="assistant-messages" id="assistantMessages"><div class="assistant-message assistant-bot"><strong>Hi! I'm your AutoCare assistant.</strong><br>Ask questions naturally about your garage, maintenance, service history, or diagnostic trouble codes.</div></div>
+    <div class="assistant-prompts" id="assistantPrompts"><button type="button" data-prompt="What maintenance is due?">Maintenance due</button><button type="button" data-prompt="Summarize my garage">My garage</button><button type="button" data-prompt="Explain diagnostic code P0301">Explain P0301</button></div>
+    <form class="assistant-compose" id="assistantForm"><input id="assistantInput" type="text" maxlength="300" placeholder="Ask about your vehicle..." autocomplete="off" required><button type="submit" aria-label="Send message">↑</button></form>
+  </section>
+  <button class="assistant-fab hidden" id="assistantFab" type="button" aria-label="Open AutoCare assistant">✳</button>
+  <script src="/static/app.js?v=assistant-llm-20261127"></script>
+</body></html>

@@ -1,0 +1,172 @@
+openapi: 3.0.3
+info:
+  title: AutoCare API
+  version: 1.0.0
+  description: Vehicle Service & Diagnostics Management System. Register, log in, then click **Authorize** and paste the access token.
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
+  schemas:
+    Vehicle:
+      type: object
+      required: [vin, registration_number, make, model, year]
+      properties:
+        vin: {type: string, example: WBA8E9C50GK123456}
+        registration_number: {type: string, example: MH01AB1234}
+        make: {type: string, example: BMW}
+        model: {type: string, example: 320d}
+        year: {type: integer, example: 2020}
+        mileage: {type: integer, example: 30000}
+        status: {type: string, enum: [active, in_service, retired]}
+    Service:
+      type: object
+      required: [service_type, service_date]
+      properties:
+        service_type: {type: string, example: Oil change}
+        description: {type: string}
+        service_date: {type: string, format: date}
+        mileage: {type: integer}
+        cost: {type: number, example: 120.5}
+        next_service_date: {type: string, format: date}
+    Diagnostic:
+      type: object
+      required: [code]
+      properties:
+        code: {type: string, example: P0301}
+        description: {type: string, example: Cylinder 1 misfire}
+        severity: {type: string, enum: [low, medium, high, critical]}
+        status: {type: string, enum: [open, resolved]}
+security:
+  - bearerAuth: []
+paths:
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Register a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: {type: string}
+                email: {type: string, format: email}
+                password: {type: string, minLength: 8}
+      responses: {"201": {description: Created}, "409": {description: Email taken}, "422": {description: Validation error}}
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Log in and receive a JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: {type: string}
+                password: {type: string}
+      responses: {"200": {description: Access token}, "401": {description: Invalid credentials}}
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Current user
+      responses: {"200": {description: OK}}
+  /api/vehicles:
+    get:
+      tags: [Vehicles]
+      summary: List vehicles (paginated, filterable)
+      parameters:
+        - {name: status, in: query, schema: {type: string}}
+        - {name: make, in: query, schema: {type: string}}
+        - {name: registration_number, in: query, schema: {type: string}}
+        - {name: q, in: query, schema: {type: string}, description: Free-text search}
+        - {name: page, in: query, schema: {type: integer}}
+        - {name: per_page, in: query, schema: {type: integer}}
+      responses: {"200": {description: Paginated list}}
+    post:
+      tags: [Vehicles]
+      summary: Add a vehicle
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/Vehicle'}}}
+      responses: {"201": {description: Created}, "409": {description: Duplicate VIN/registration}, "422": {description: Validation error}}
+  /api/vehicles/{vehicle_id}:
+    parameters: [{name: vehicle_id, in: path, required: true, schema: {type: integer}}]
+    get: {tags: [Vehicles], summary: Get a vehicle, responses: {"200": {description: OK}, "404": {description: Not found}}}
+    put:
+      tags: [Vehicles]
+      summary: Replace a vehicle
+      requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/Vehicle'}}}}
+      responses: {"200": {description: OK}}
+    patch:
+      tags: [Vehicles]
+      summary: Partially update a vehicle
+      requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/Vehicle'}}}}
+      responses: {"200": {description: OK}}
+    delete: {tags: [Vehicles], summary: Delete a vehicle (and its history), responses: {"204": {description: Deleted}}}
+  /api/vehicles/{vehicle_id}/services:
+    parameters: [{name: vehicle_id, in: path, required: true, schema: {type: integer}}]
+    get: {tags: [Services], summary: Service history, responses: {"200": {description: OK}}}
+    post:
+      tags: [Services]
+      summary: Add a service record
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Service'}}}}
+      responses: {"201": {description: Created}, "422": {description: Validation error}}
+  /api/services/{service_id}:
+    parameters: [{name: service_id, in: path, required: true, schema: {type: integer}}]
+    patch:
+      tags: [Services]
+      summary: Update a service record
+      requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/Service'}}}}
+      responses: {"200": {description: OK}}
+    delete: {tags: [Services], summary: Delete a service record, responses: {"204": {description: Deleted}}}
+  /api/maintenance/upcoming:
+    get:
+      tags: [Maintenance]
+      summary: Upcoming and overdue services
+      parameters: [{name: days, in: query, schema: {type: integer, default: 30}}]
+      responses: {"200": {description: OK}}
+  /api/vehicles/{vehicle_id}/diagnostics:
+    parameters: [{name: vehicle_id, in: path, required: true, schema: {type: integer}}]
+    get:
+      tags: [Diagnostics]
+      summary: DTCs for a vehicle
+      parameters:
+        - {name: status, in: query, schema: {type: string}}
+        - {name: severity, in: query, schema: {type: string}}
+      responses: {"200": {description: OK}}
+    post:
+      tags: [Diagnostics]
+      summary: Record a diagnostic trouble code
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Diagnostic'}}}}
+      responses: {"201": {description: Created}, "422": {description: Invalid DTC}}
+  /api/diagnostics:
+    get:
+      tags: [Diagnostics]
+      summary: All DTCs across your fleet
+      parameters:
+        - {name: status, in: query, schema: {type: string}}
+        - {name: severity, in: query, schema: {type: string}}
+        - {name: code, in: query, schema: {type: string}}
+        - {name: vehicle_id, in: query, schema: {type: integer}}
+      responses: {"200": {description: OK}}
+  /api/diagnostics/{dtc_id}/resolve:
+    patch:
+      tags: [Diagnostics]
+      summary: Mark a DTC as resolved
+      parameters: [{name: dtc_id, in: path, required: true, schema: {type: integer}}]
+      responses: {"200": {description: OK}}
+  /api/reports/summary:
+    get: {tags: [Reports], summary: Fleet statistics, responses: {"200": {description: OK}}}
+  /api/reports/vehicles/{vehicle_id}/health:
+    get:
+      tags: [Reports]
+      summary: Vehicle health summary and score
+      parameters: [{name: vehicle_id, in: path, required: true, schema: {type: integer}}]
+      responses: {"200": {description: OK}}
